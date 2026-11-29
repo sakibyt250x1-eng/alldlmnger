@@ -494,7 +494,10 @@ async def on_link(message: Message, state: FSMContext) -> None:
 
     await state.set_state(Flow.choosing_quality)
     await state.update_data(url=url, platform=platform)
-    await message.answer(ui.quality_prompt(platform, url), reply_markup=kb.quality_menu())
+    await message.answer(
+        ui.quality_prompt(platform, url),
+        reply_markup=kb.quality_menu(platform, cfg.quality_for(platform)),
+    )
 
 
 @router.callback_query(F.data.startswith("q|"))
@@ -622,10 +625,11 @@ async def main() -> None:
 
     me = await bot.get_me()
     log.info(
-        "Bot started as @%s | max upload %s MB | local API: %s",
+        "Bot started as @%s | max upload %s MB | local API: %s | defaults: %s",
         me.username,
         cfg.max_file_mb,
         bool(cfg.local_bot_api_url),
+        cfg.platform_defaults,
     )
 
     try:
